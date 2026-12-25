@@ -1,7 +1,7 @@
 "use strict";
 
-const SUPABASE_URL = "YOUR_SUPABASE_PROJECT_URL";
-const SUPABASE_ANON_KEY = "YOUR_SUPABASE_ANON_KEY";
+const SUPABASE_URL = "https://xigqjetkvoitgvunbvcj.supabase.co/rest/v1/";
+const SUPABASE_ANON_KEY = "sb_publishable_4rKnO0EZHoPrAyc7TxUcqg_7mQxWRn6";
 
 const GAME_MODES = [
   { key: "crystal", label: "Crystal PvP" },
