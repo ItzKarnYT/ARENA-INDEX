@@ -1,0 +1,362 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#070709">
+  <meta name="description" content="Minecraft PvP tier rankings, player profiles, and an interactive 3D skin viewer.">
+  <title>Arena Index — Minecraft PvP Rankings</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Orbitron:wght@600;700;900&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="./styles.css">
+
+  <script defer src="https://cdn.jsdelivr.net/npm/skinview3d@3.0.1/bundles/skinview3d.bundle.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script defer src="./script.js"></script>
+</head>
+<body>
+  <canvas id="ember-canvas" aria-hidden="true"></canvas>
+
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#top" aria-label="Arena Index home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32">
+            <path d="M16 2 29 9v14l-13 7L3 23V9L16 2Z"></path>
+            <path d="m16 7 8 4.3v9.4L16 25l-8-4.3v-9.4L16 7Z"></path>
+            <path d="m12 19 4-9 4 9m-6.7-3h5.4"></path>
+          </svg>
+        </span>
+        <span class="brand-wordmark">ARENA<span>INDEX</span></span>
+      </a>
+
+      <nav class="top-nav" aria-label="Main navigation">
+        <a href="#leaderboard">Leaderboard</a>
+        <a href="#skin-lookup">3D Skin Lookup</a>
+      </nav>
+
+      <div class="header-actions">
+        <span id="db-indicator" class="db-indicator" title="Database connection status">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span id="db-indicator-text">Connecting</span>
+        </span>
+        <button id="admin-open" class="button button-outline button-small" type="button">
+          Admin sign in
+        </button>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero-section" id="top" aria-labelledby="hero-title">
+        <div class="hero-copy">
+          <p class="eyebrow"><span class="eyebrow-line"></span> THE COMPETITIVE PVP INDEX</p>
+          <h1 id="hero-title">Prove your place.<br><span>Own the ladder.</span></h1>
+          <p class="hero-description">
+            Community-maintained Minecraft PvP tiers, player profiles, and a live 3D skin viewer
+            for Java Edition and MCPE / Bedrock.
+          </p>
+
+          <div class="hero-actions">
+            <a class="button button-primary" href="#leaderboard">Explore rankings</a>
+            <a class="button button-quiet" href="#skin-lookup">View a skin <span aria-hidden="true">↗</span></a>
+          </div>
+
+          <div class="hero-metrics" aria-label="Leaderboard highlights">
+            <div>
+              <span class="metric-label">RANKED PLAYERS</span>
+              <strong id="stat-players">—</strong>
+            </div>
+            <div>
+              <span class="metric-label">GAME MODES</span>
+              <strong id="stat-modes">11</strong>
+            </div>
+            <div>
+              <span class="metric-label">TOP OVERALL</span>
+              <strong id="stat-top-player">—</strong>
+            </div>
+          </div>
+        </div>
+
+        <article class="skin-card glass-card tilt-card" id="skin-lookup" aria-labelledby="skin-card-title">
+          <div class="card-heading">
+            <div>
+              <p class="eyebrow">PLAYER TOOL</p>
+              <h2 id="skin-card-title">3D Skin Lookup</h2>
+            </div>
+            <span class="live-chip"><span></span> JAVA + MCPE</span>
+          </div>
+
+          <div class="skin-platform-row">
+            <span class="control-caption">EDITION</span>
+            <div id="skin-platform-toggle" class="segmented-control" role="group" aria-label="Choose a Minecraft edition">
+              <button type="button" class="segment-button is-active" data-skin-platform="Java" aria-pressed="true">Java Edition</button>
+              <button type="button" class="segment-button" data-skin-platform="MCPE" aria-pressed="false">MCPE / Bedrock</button>
+            </div>
+          </div>
+
+          <form id="skin-search-form" class="skin-search-form" novalidate>
+            <label class="sr-only" for="skin-ign">Minecraft username or gamertag</label>
+            <input
+              id="skin-ign"
+              name="ign"
+              type="text"
+              maxlength="32"
+              autocomplete="off"
+              autocapitalize="none"
+              spellcheck="false"
+              placeholder="Enter a Minecraft username"
+              aria-describedby="skin-input-error"
+            >
+            <button id="skin-search-button" class="button button-primary search-button" type="submit">
+              Search Skin
+            </button>
+          </form>
+          <p id="skin-input-error" class="form-hint" role="status" aria-live="polite"></p>
+
+          <div class="skin-stage">
+            <div id="lookup-viewer-shell" class="viewer-shell">
+              <canvas id="lookup-canvas" aria-label="Interactive 3D player skin. Drag to rotate and scroll to zoom."></canvas>
+              <div class="viewer-loader" hidden>
+                <span class="loader-ring" aria-hidden="true"></span>
+                <span class="viewer-loader-text">Loading 3D skin…</span>
+              </div>
+            </div>
+
+            <div class="skin-details">
+              <div class="skin-identity">
+                <img id="lookup-avatar" class="skin-avatar" alt="" src="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=">
+                <div class="skin-identity-text">
+                  <span class="control-caption">PLAYER</span>
+                  <strong id="lookup-name">No player selected</strong>
+                  <span id="lookup-edition" class="edition-badge">READY</span>
+                </div>
+              </div>
+
+              <p id="lookup-status" class="skin-status" aria-live="polite">
+                Search a username or gamertag to load a skin.
+              </p>
+
+              <div class="animation-block">
+                <span class="control-caption">ANIMATION</span>
+                <div class="animation-controls" role="group" aria-label="3D skin animation">
+                  <button type="button" class="animation-button is-active" data-viewer-target="lookup" data-viewer-animation="idle" aria-pressed="true">Idle</button>
+                  <button type="button" class="animation-button" data-viewer-target="lookup" data-viewer-animation="walk" aria-pressed="false">Walk</button>
+                  <button type="button" class="animation-button" data-viewer-target="lookup" data-viewer-animation="run" aria-pressed="false">Run</button>
+                  <button type="button" class="animation-button" data-viewer-target="lookup" data-viewer-animation="pause" aria-pressed="false">Pause</button>
+                </div>
+              </div>
+
+              <button id="download-skin" class="button button-outline download-button" type="button" disabled>
+                Download Skin (.PNG)
+              </button>
+              <p class="viewer-help">Drag to rotate <span>·</span> Scroll to zoom</p>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <section class="leaderboard-section" id="leaderboard" aria-labelledby="leaderboard-title">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow"><span class="eyebrow-line"></span> LIVE COMPETITIVE RANKINGS</p>
+            <h2 id="leaderboard-title">The <span>Leaderboard</span></h2>
+          </div>
+          <p id="result-count" class="result-count">Loading players…</p>
+        </div>
+
+        <div class="leaderboard-tools glass-card">
+          <div class="search-filter-row">
+            <label class="player-search-wrap" for="player-search">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="10.8" cy="10.8" r="6.8"></circle>
+                <path d="m16 16 5 5"></path>
+              </svg>
+              <input id="player-search" type="search" autocomplete="off" placeholder="Search players by IGN">
+            </label>
+
+            <div class="filter-group-wrap">
+              <span class="control-caption">REGION</span>
+              <div id="region-filters" class="pill-group" role="group" aria-label="Filter players by region">
+                <button type="button" class="filter-pill is-active" data-region="all" aria-pressed="true">All Regions</button>
+                <button type="button" class="filter-pill" data-region="AS" aria-pressed="false">AS</button>
+                <button type="button" class="filter-pill" data-region="EU" aria-pressed="false">EU</button>
+                <button type="button" class="filter-pill" data-region="NA" aria-pressed="false">NA</button>
+                <button type="button" class="filter-pill" data-region="SA" aria-pressed="false">SA</button>
+                <button type="button" class="filter-pill" data-region="OC" aria-pressed="false">OC</button>
+              </div>
+            </div>
+
+            <div class="filter-group-wrap">
+              <span class="control-caption">EDITION</span>
+              <div id="edition-filters" class="pill-group" role="group" aria-label="Filter players by edition">
+                <button type="button" class="filter-pill is-active" data-edition="all" aria-pressed="true">All</button>
+                <button type="button" class="filter-pill" data-edition="Java" aria-pressed="false">Java</button>
+                <button type="button" class="filter-pill" data-edition="MCPE" aria-pressed="false">MCPE</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="mode-tabs" class="mode-tabs" role="tablist" aria-label="PvP game modes"></div>
+
+        <div class="leaderboard-meta">
+          <p id="leaderboard-status" class="leaderboard-status" aria-live="polite">Connecting to the live rankings…</p>
+          <p class="tier-order-note">Mode rankings sort from <strong>HT1</strong> to <strong>LT5</strong>; unranked players appear last.</p>
+        </div>
+
+        <div class="leaderboard-frame glass-card">
+          <div class="table-scroll">
+            <div class="leaderboard-table">
+              <div class="table-heading">
+                <span>Rank</span>
+                <span>Player</span>
+                <span>Region</span>
+                <span>Edition</span>
+                <span id="column-primary">Tier</span>
+                <span id="column-secondary">Tier points</span>
+              </div>
+              <div id="leaderboard-body" class="leaderboard-body" aria-live="polite"></div>
+            </div>
+          </div>
+
+          <div id="empty-state" class="empty-state" hidden>
+            <span class="empty-mark" aria-hidden="true">!</span>
+            <h3 id="empty-title">No players found</h3>
+            <p id="empty-copy">Try changing your search or filters.</p>
+            <button id="empty-admin-button" class="button button-outline button-small" type="button" hidden>
+              Open admin panel
+            </button>
+          </div>
+
+          <div id="pagination" class="pagination" hidden>
+            <button id="page-prev" class="button button-quiet button-small" type="button">Previous</button>
+            <span id="page-indicator">Page 1 of 1</span>
+            <button id="page-next" class="button button-quiet button-small" type="button">Next</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <a class="brand footer-brand" href="#top">
+        <span class="brand-wordmark">ARENA<span>INDEX</span></span>
+      </a>
+      <p>Community-maintained Minecraft PvP rankings. Rankings are stored in the configured Supabase project.</p>
+      <a href="#top" class="back-to-top">Back to top ↑</a>
+    </footer>
+  </div>
+
+  <dialog id="profile-dialog" class="modal profile-modal" aria-labelledby="profile-modal-title">
+    <div class="dialog-surface">
+      <div class="modal-heading">
+        <div>
+          <p class="eyebrow">COMPETITOR FILE</p>
+          <h2 id="profile-modal-title">Player profile</h2>
+        </div>
+        <button class="icon-button" type="button" data-close-dialog="profile-dialog" aria-label="Close player profile">×</button>
+      </div>
+      <div id="profile-content"></div>
+    </div>
+  </dialog>
+
+  <dialog id="admin-dialog" class="modal admin-modal" aria-labelledby="admin-modal-title">
+    <div class="dialog-surface">
+      <div class="modal-heading">
+        <div>
+          <p class="eyebrow">RESTRICTED AREA</p>
+          <h2 id="admin-modal-title">Admin panel</h2>
+        </div>
+        <button class="icon-button" type="button" data-close-dialog="admin-dialog" aria-label="Close admin panel">×</button>
+      </div>
+
+      <div id="admin-config-warning" class="notice notice-warning" hidden></div>
+
+      <section id="admin-login-panel" class="admin-panel-section" hidden>
+        <p class="muted-copy">Sign in with an administrator account. Public account registration is disabled.</p>
+        <form id="admin-login-form" class="stack-form">
+          <label for="admin-email">Email address</label>
+          <input id="admin-email" type="email" autocomplete="username" required placeholder="admin@example.com">
+
+          <label for="admin-password">Password</label>
+          <input id="admin-password" type="password" autocomplete="current-password" required placeholder="Enter your password">
+
+          <p id="admin-login-error" class="form-error" role="alert"></p>
+          <button id="admin-login-submit" class="button button-primary" type="submit">Sign in securely</button>
+        </form>
+      </section>
+
+      <section id="admin-denied-panel" class="notice notice-warning" hidden>
+        <h3>Administrator access required</h3>
+        <p id="admin-denied-copy">This account does not have permission to manage rankings.</p>
+        <button id="admin-denied-signout" class="button button-outline button-small" type="button">Sign out</button>
+      </section>
+
+      <section id="admin-panel" class="admin-panel-section" hidden>
+        <div class="admin-session-bar">
+          <p>Signed in as <strong id="admin-user-email">administrator</strong></p>
+          <div>
+            <button id="admin-refresh" class="button button-quiet button-small" type="button">Refresh data</button>
+            <button id="admin-signout" class="button button-outline button-small" type="button">Sign out</button>
+          </div>
+        </div>
+
+        <div class="admin-record-picker">
+          <label for="admin-record-select">Load an existing player</label>
+          <select id="admin-record-select">
+            <option value="">Create a new player</option>
+          </select>
+        </div>
+
+        <form id="player-editor-form" class="stack-form" novalidate>
+          <input id="admin-record-id" type="hidden">
+
+          <div class="admin-fields-grid">
+            <div>
+              <label for="admin-ign">IGN or gamertag</label>
+              <input id="admin-ign" type="text" maxlength="32" autocomplete="off" required placeholder="Player name">
+            </div>
+            <div>
+              <label for="admin-platform">Edition</label>
+              <select id="admin-platform" required>
+                <option value="Java">Java</option>
+                <option value="MCPE">MCPE / Bedrock</option>
+              </select>
+            </div>
+            <div>
+              <label for="admin-region">Region</label>
+              <select id="admin-region" required>
+                <option value="AS">AS — Asia</option>
+                <option value="EU">EU — Europe</option>
+                <option value="NA">NA — North America</option>
+                <option value="SA">SA — South America</option>
+                <option value="OC">OC — Oceania</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="tier-editor-heading">
+            <div>
+              <span class="control-caption">COMPETITIVE RECORD</span>
+              <h3>Game mode tiers</h3>
+            </div>
+            <span class="muted-copy">Unranked modes default to None.</span>
+          </div>
+          <div id="tier-editor" class="tier-editor-grid"></div>
+
+          <p id="admin-message" class="form-message" role="status" aria-live="polite"></p>
+          <div class="admin-form-actions">
+            <button id="admin-save-button" class="button button-primary" type="submit">Add player</button>
+            <button id="admin-reset-button" class="button button-quiet" type="button">Clear form</button>
+            <button id="admin-delete-button" class="button button-danger" type="button" disabled>Delete record</button>
+          </div>
+        </form>
+      </section>
+    </div>
+  </dialog>
+
+  <div id="toast-region" class="toast-region" aria-live="polite" aria-atomic="false"></div>
+</body>
+</html>
