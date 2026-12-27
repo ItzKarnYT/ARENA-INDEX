@@ -1,6 +1,6 @@
 "use strict";
 
-const SUPABASE_URL = "https://xigqjetkvoitgvunbvcj.supabase.co/rest/v1/";
+const SUPABASE_URL = "https://xigqjetkvoitgvunbvcj.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_4rKnO0EZHoPrAyc7TxUcqg_7mQxWRn6";
 
 const GAME_MODES = [
