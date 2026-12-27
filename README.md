@@ -1,1 +1,1 @@
-# ARENA-INDEX
+Arena Index is a live, community-powered Minecraft PvP tier list. Players are ranked across 11 competitive gamemodes with automatic overall points and combat titles. It also includes an interactive 3D skin viewer for Java Edition and MCPE / Bedrock, with secure admin-only tier updates powered by Supabase.
