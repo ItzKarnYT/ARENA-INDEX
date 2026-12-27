@@ -3,6 +3,7 @@
 
 const SUPABASE_URL = (process.env.SUPABASE_URL || "").replace(/\/$/, "");
 const SERVICE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY || "";
+const PUBLISHABLE_KEY = process.env.SUPABASE_PUBLISHABLE_KEY || "";
 const MCTIERS_BASE = (process.env.MCTIERS_API_BASE || "https://mctiers.net/api/v2").replace(/\/$/, "");
 const MCTIERS_KEY = process.env.MCTIERS_API_KEY || "";
 
@@ -37,7 +38,7 @@ function mctiersHeaders() {
 
 function supabaseHeaders() {
   return {
-    "apikey": SERVICE_KEY,
+    "apikey": PUBLISHABLE_KEY || SERVICE_KEY,
     "Authorization": `Bearer ${SERVICE_KEY}`,
     "Content-Type": "application/json"
   };
