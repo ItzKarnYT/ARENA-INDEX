@@ -1,0 +1,30 @@
+name: Sync MCTiers to Supabase
+
+on:
+  schedule:
+    - cron: "0 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Run MCTiers sync
+        run: node scripts/sync-mctiers.mjs
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          MCTIERS_API_BASE: ${{ secrets.MCTIERS_API_BASE }}
+          MCTIERS_API_KEY: ${{ secrets.MCTIERS_API_KEY }}
