@@ -586,6 +586,7 @@ function normalizePlayer(row) {
 
   return {
     id: String(row.id ?? ""),
+    points: Number(rawTiers.points) || 0,
     ign: String(row.ign ?? "Unknown player").trim() || "Unknown player",
     platform,
     region: REGION_CODES.includes(regionValue) ? regionValue : "NA",
@@ -598,6 +599,7 @@ function getTier(player, modeKey) {
 }
 
 function getTotalPoints(player) {
+  if (player?.points) return player.points;
   if (player && playerScoreCache.has(player)) return playerScoreCache.get(player);
 
   const total = GAME_MODES.reduce((sum, mode) => sum + TIER_POINTS[getTier(player, mode.key)], 0);
@@ -606,10 +608,10 @@ function getTotalPoints(player) {
 }
 
 function getCombatTitle(points) {
-  if (points >= 250) return "Combat Grandmaster";
-  if (points >= 150) return "Combat Master";
-  if (points >= 80) return "Combat Ace";
-  if (points >= 30) return "Combat Specialist";
+  if (points >= 400) return "Combat Grandmaster";
+  if (points >= 250) return "Combat Master";
+  if (points >= 100) return "Combat Ace";
+  if (points >= 50) return "Combat Specialist";
   return "Rookie";
 }
 
