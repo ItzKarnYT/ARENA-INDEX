@@ -48,7 +48,7 @@ async function main() {
   console.log(`[sync] Supabase OK: ${existing.length} Java players`);
 
   const found = new Map();
-  for (let from = 0; from < 1000; from += 50) {
+  for (let from = 0; from < 500; from += 50) {
     const list = await request(`${API}/mode/overall?count=50&from=${from}`, {
       headers: { Accept: "application/json", "User-Agent": "Arena-Index-Sync/2.1" }
     });
